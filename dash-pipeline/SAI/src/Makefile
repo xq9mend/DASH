@@ -1,3 +1,7 @@
+# Keep hardening when callers override CXXFLAGS/LDFLAGS; select one FORTIFY level.
+HARDENING_CXXFLAGS = -O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection
+HARDENING_LDFLAGS = -Wl,-z,relro -Wl,-z,now
+
 CXXFLAGS_COMMON=
 CXXFLAGS_COMMON+= -ansi
 CXXFLAGS_COMMON+= -fPIC
@@ -58,17 +62,17 @@ DASH_SAI_OBJS=$(DASH_SAI_SRCS:.cpp=.o)
 all: libsai.so
 
 %.d: %.cpp
-	g++ $(SAI_INC) $(GXX_FLAGS) $(CXXFLAGS_COMMON) -M $^ -o $@
+	$(CXX) $(CPPFLAGS) $(SAI_INC) $(GXX_FLAGS) $(CXXFLAGS) $(HARDENING_CXXFLAGS) $(CXXFLAGS_COMMON) -M $^ -o $@
 
 DEPS := $(DASH_SAI_OBJS:.o=.d)
 
 -include $(DEPS)
 
 %.o: %.cpp
-	g++ $(SAI_INC) $(GXX_FLAGS) $(CXXFLAGS_COMMON) -MMD -c $< -o $@
+	$(CXX) $(CPPFLAGS) $(SAI_INC) $(GXX_FLAGS) $(CXXFLAGS) $(HARDENING_CXXFLAGS) $(CXXFLAGS_COMMON) -MMD -c $< -o $@
 
 libsai.so: $(SAI_OBJS_PATHS) $(DASH_SAI_OBJS)
-	g++ -shared -g -o $@ $^
+	$(CXX) $(LDFLAGS) $(HARDENING_LDFLAGS) -shared -g -o $@ $^ $(LDLIBS)
 
 .PHONY: clean
 clean:

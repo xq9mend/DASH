@@ -216,6 +216,7 @@ sai-meta:
 		-u $(HOST_USER):$(HOST_GROUP) \
 		-v $(PWD)/..:/dash \
 		-w /dash/dash-pipeline/SAI/SAI/meta \
+		-e CFLAGS='-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fstack-clash-protection' \
 		$(DOCKER_SAITHRIFT_BLDR_IMG) \
 	    make all libsaimetadata.so
 
